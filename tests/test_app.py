@@ -1,55 +1,8 @@
-import os
 import re
 
-import pytest
-from fastapi.testclient import TestClient
+from app.db import normalize_url
 
-from app import models  # noqa: F401  registers the tables on Base
-from app.db import Base, make_engine, normalize_url
-from app.main import create_app
-
-PASSWORD = "correct horse battery"
-CSRF_PATTERN = re.compile(r'name="csrf" value="([^"]+)"')
-
-
-@pytest.fixture
-def app(tmp_path):
-    # CI sets TEST_DATABASE_URL to a throwaway PostgreSQL, the same database type as production.
-    # Locally the tests use a fresh SQLite file.
-    url = os.environ.get("TEST_DATABASE_URL")
-    if url:
-        engine = make_engine(url)
-        Base.metadata.drop_all(engine)
-        engine.dispose()
-    else:
-        url = f"sqlite:///{tmp_path / 'test.db'}"
-    return create_app(database_url=url, secret_key="test-secret")
-
-
-@pytest.fixture
-def client(app):
-    return TestClient(app, follow_redirects=False)
-
-
-def csrf_from(client: TestClient, path: str = "/login") -> str:
-    match = CSRF_PATTERN.search(client.get(path).text)
-    assert match, f"no csrf token on {path}"
-    return match.group(1)
-
-
-def register(client: TestClient, email: str = "ann@example.com", password: str = PASSWORD):
-    token = csrf_from(client, "/register")
-    return client.post("/register", data={"csrf": token, "email": email, "password": password})
-
-
-def login(client: TestClient, email: str = "ann@example.com", password: str = PASSWORD):
-    token = csrf_from(client, "/login")
-    return client.post("/login", data={"csrf": token, "email": email, "password": password})
-
-
-def add_habit(client: TestClient, name: str):
-    token = csrf_from(client, "/")
-    return client.post("/habits", data={"csrf": token, "name": name})
+from .helpers import add_habit, csrf_from, login, register
 
 
 def test_neon_urls_use_the_psycopg_driver():
@@ -103,6 +56,8 @@ def test_wrong_password_is_refused_with_a_generic_message(client):
     res = login(client, password="wrong password here")
     assert res.status_code == 400
     assert "Email or password is wrong." in res.text
+    # The email typed into the form is not mistaken for a signed-in user.
+    assert "Sign out" not in res.text
 
 
 def test_unknown_email_gets_the_same_message(client):

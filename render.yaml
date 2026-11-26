@@ -29,3 +29,12 @@ services:
       # The session cookie is sent over HTTPS only.
       - key: HTTPS_ONLY
         value: "1"
+      # The address emailed links point to.
+      - key: PUBLIC_URL
+        value: https://habit-tracker-tngp.onrender.com
+      # Brevo's API key and the sender address verified there. Entered by hand in the dashboard;
+      # until both are set, emails only go to the log.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false

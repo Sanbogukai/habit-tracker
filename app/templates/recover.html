@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow">
+  <h1>Recover by email</h1>
+  {% if sent %}
+  <p>We sent a link to {{ sent }}. It works once, for 1 hour.</p>
+  <p class="muted">Confirming it turns off two-step sign-in 24 hours later. Signing in with a code before then cancels it.</p>
+  {% else %}
+  {% if error %}
+  <p class="error" role="alert">{{ error }}</p>
+  {% endif %}
+  <p class="muted">We'll email you a link. Confirming it turns off two-step sign-in after 24 hours, and every address on the account is warned.</p>
+  <form method="post" action="/login/recover">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <fieldset>
+      <legend>Send it to</legend>
+      {% for key, masked in choices %}
+      <label class="choice"><input type="radio" name="target" value="{{ key }}" {{ 'checked' if loop.first }}> {{ masked }}</label>
+      {% endfor %}
+    </fieldset>
+    <button type="submit">Send link</button>
+  </form>
+  {% endif %}
+  <p class="muted"><a href="/login/code">Back to the code</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% macro password_field() %}
+<label>Password
+  <input type="password" name="password" autocomplete="current-password" required maxlength="256">
+</label>
+{% endmacro %}
+{% macro code_field() %}
+<label>Code from your app, or a recovery code
+  <input type="text" name="code" autocomplete="one-time-code" required maxlength="20">
+</label>
+{% endmacro %}
+{% block content %}
+<section class="card">
+  <h1>Settings</h1>
+  {% if notice %}
+  <p class="notice" role="status">{{ notice }}</p>
+  {% endif %}
+  {% if error %}
+  <p class="error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  <h2>Two-step sign-in</h2>
+  {% if mfa %}
+  <p>On. Signing in asks for a code from your authenticator app. {{ codes_left }} of 10 recovery codes left.</p>
+  {% if disable_at %}
+  <p class="error">A recovery link was used. Two-step sign-in turns off at {{ disable_at }}.</p>
+  <form method="post" action="/settings/mfa/keep">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit">Keep it on</button>
+  </form>
+  {% endif %}
+  <details>
+    <summary>Make new recovery codes</summary>
+    <form method="post" action="/settings/mfa/codes">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {{ password_field() }}
+      {{ code_field() }}
+      <button type="submit">Make new codes</button>
+      <p class="muted">The old codes stop working.</p>
+    </form>
+  </details>
+  <details>
+    <summary>Turn off</summary>
+    <form method="post" action="/settings/mfa/disable">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {{ password_field() }}
+      {{ code_field() }}
+      <button type="submit" class="danger-button">Turn off two-step sign-in</button>
+    </form>
+  </details>
+  {% else %}
+  <p>Off. Turn it on and signing in also asks for a code from an authenticator app on your phone.</p>
+  <form method="post" action="/settings/mfa/start">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {{ password_field() }}
+    <button type="submit">Turn on</button>
+  </form>
+  {% endif %}
+
+  <h2>Backup email</h2>
+  {% if backup %}
+  <p>{{ backup.email }}: {{ 'confirmed.' if backup.verified_at else 'not confirmed yet. Open the link we sent to it.' }}</p>
+  {% endif %}
+  <p class="muted">Optional. If you lose your phone and your recovery codes, the recovery link can go here instead of to {{ user_email }}.</p>
+  <details>
+    <summary>{{ 'Change' if backup else 'Add a backup email' }}</summary>
+    <form method="post" action="/settings/backup-email">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Backup email
+        <input type="email" name="email" autocomplete="email" required maxlength="254">
+      </label>
+      {{ password_field() }}
+      <button type="submit">Send confirmation link</button>
+    </form>
+  </details>
+  {% if backup %}
+  <details>
+    <summary>Remove</summary>
+    <form method="post" action="/settings/backup-email/remove">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {{ password_field() }}
+      <button type="submit" class="danger-button">Remove backup email</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endblock %}

@@ -51,3 +51,20 @@ button.danger { color: var(--danger); font-size: .9rem; }
 .error { color: var(--danger); background: rgba(180, 35, 24, .08); padding: .5rem .7rem; border-radius: 8px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 a { color: var(--accent); }
+nav.inline { display: flex; align-items: center; gap: .75rem; font-size: .9rem; }
+h2 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; color: var(--accent); }
+details form { margin-top: .75rem; }
+fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+legend { color: var(--muted); font-size: .9rem; margin-bottom: .3rem; }
+.choice { color: var(--ink); font-size: 1rem; margin-bottom: .4rem; }
+.notice { color: var(--accent); background: rgba(47, 125, 91, .1); padding: .5rem .7rem; border-radius: 8px; }
+.steps { padding-left: 1.2rem; }
+.steps li { margin-bottom: .75rem; }
+.qr { margin: .5rem 0; }
+.qr svg { display: block; border-radius: 8px; }
+code.key { display: block; margin-top: .3rem; word-spacing: .2rem; }
+.codes { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; font-size: 1.05rem; }
+a.button { display: inline-block; padding: .6rem 1rem; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; }
+button.danger-button { background: var(--danger); }
