@@ -22,7 +22,10 @@ def make_engine(url: str) -> Engine:
     url = normalize_url(url)
     # SQLite refuses to be used from more than one thread unless told otherwise; FastAPI runs
     # request handlers in a thread pool.
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
+    # PostgreSQL: psycopg prepares a query on the server after a few runs, and Neon's pooled
+    # address can hand the next query to a different server connection that never saw it.
+    # prepare_threshold None turns that off.
+    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {"prepare_threshold": None}
     # pool_pre_ping: Neon closes idle connections, so each one is tested before use.
     return create_engine(url, connect_args=connect_args, pool_pre_ping=True)
 
