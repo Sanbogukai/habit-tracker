@@ -8,8 +8,9 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -18,7 +19,8 @@ from .db import make_session_factory
 from .models import Check, Habit, User
 from .streaks import current_and_longest
 
-TEMPLATES = Jinja2Templates(directory=Path(__file__).parent / "templates")
+HERE = Path(__file__).parent
+TEMPLATES = Jinja2Templates(directory=HERE / "templates")
 HASHER = PasswordHasher()
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MAX_EMAIL = 254
@@ -41,6 +43,7 @@ def create_app(database_url: str | None = None, secret_key: str | None = None) -
         https_only=config.HTTPS_ONLY,
         max_age=SESSION_SECONDS,
     )
+    app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
     def get_db():
         db = session_factory()
@@ -82,6 +85,12 @@ def create_app(database_url: str | None = None, secret_key: str | None = None) -
 
     def to(path: str) -> RedirectResponse:
         return RedirectResponse(path, status_code=303)
+
+    @app.get("/healthz")
+    def health(db: Session = Depends(get_db)) -> dict[str, bool]:
+        # Render waits for this before sending traffic to a new version, so it asks the database too.
+        db.execute(text("SELECT 1"))
+        return {"ok": True}
 
     @app.get("/")
     def home(request: Request, user: User | None = Depends(current_user)) -> Response:

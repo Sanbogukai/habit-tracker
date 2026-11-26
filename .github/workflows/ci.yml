@@ -1,0 +1,46 @@
+# Runs the tests against a real PostgreSQL 18 and checks the shipped packages for known
+# advisories, on every push and pull request, so a break shows as a red cross on GitHub.
+# Render deploys a push only after this passes.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # A throwaway PostgreSQL 18 for the tests, reachable on localhost:5432.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: habits
+          POSTGRES_PASSWORD: habits
+          POSTGRES_DB: habits_test
+        ports:
+          - 5432:5432
+        # Waits until the database accepts connections before the steps start.
+        options: >-
+          --health-cmd "pg_isready -U habits"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    # The app tests use this database instead of a SQLite file when it is set.
+    env:
+      TEST_DATABASE_URL: postgresql://habits:habits@localhost:5432/habits_test
+    steps:
+      # Fetches the repository's code.
+      - uses: actions/checkout@v7
+      # Installs the Python version pinned in .python-version, and caches pip downloads.
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      # The app's packages plus pytest, httpx and pip-audit.
+      - run: pip install -r requirements-dev.txt
+      # Fails the build on a known advisory in a package that ships to Render.
+      - run: pip-audit -r requirements.txt
+      # The whole suite, once.
+      - run: pytest -q

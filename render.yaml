@@ -1,0 +1,31 @@
+# Render Blueprint: the live site as one free web service. Render reads this file when the
+# service is created from the repository (New > Blueprint), and on every later sync.
+# The database is not here: it lives at Neon, and its address is entered by hand.
+services:
+  - type: web
+    name: habit-tracker
+    # Python, with the version from .python-version at the repository root.
+    runtime: python
+    # Virginia, next to Neon's AWS us-east-1, so each query stays in one region.
+    region: virginia
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers: Render's proxy says the visitor's address and that the request came in
+    # over HTTPS; uvicorn trusts it, since only the proxy can reach the app.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    # Render sends traffic to a new version only once this answers 200, which needs the
+    # database to answer too.
+    healthCheckPath: /healthz
+    # Deploys a push only after GitHub Actions passes, so a red build never goes live.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Neon's pooled connection string. sync: false keeps the value out of this file; Render
+      # asks for it when the Blueprint is first created.
+      - key: DATABASE_URL
+        sync: false
+      # Signs the session cookie. Render makes a random one once and keeps it.
+      - key: SECRET_KEY
+        generateValue: true
+      # The session cookie is sent over HTTPS only.
+      - key: HTTPS_ONLY
+        value: "1"

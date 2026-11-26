@@ -1,8 +1,11 @@
+import os
 import re
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import models  # noqa: F401  registers the tables on Base
+from app.db import Base, make_engine, normalize_url
 from app.main import create_app
 
 PASSWORD = "correct horse battery"
@@ -11,7 +14,16 @@ CSRF_PATTERN = re.compile(r'name="csrf" value="([^"]+)"')
 
 @pytest.fixture
 def app(tmp_path):
-    return create_app(database_url=f"sqlite:///{tmp_path / 'test.db'}", secret_key="test-secret")
+    # CI sets TEST_DATABASE_URL to a throwaway PostgreSQL, the same database type as production.
+    # Locally the tests use a fresh SQLite file.
+    url = os.environ.get("TEST_DATABASE_URL")
+    if url:
+        engine = make_engine(url)
+        Base.metadata.drop_all(engine)
+        engine.dispose()
+    else:
+        url = f"sqlite:///{tmp_path / 'test.db'}"
+    return create_app(database_url=url, secret_key="test-secret")
 
 
 @pytest.fixture
@@ -38,6 +50,24 @@ def login(client: TestClient, email: str = "ann@example.com", password: str = PA
 def add_habit(client: TestClient, name: str):
     token = csrf_from(client, "/")
     return client.post("/habits", data={"csrf": token, "name": name})
+
+
+def test_neon_urls_use_the_psycopg_driver():
+    assert normalize_url("postgresql://u:p@host/db?sslmode=require") == "postgresql+psycopg://u:p@host/db?sslmode=require"
+    assert normalize_url("postgres://u:p@host/db") == "postgresql+psycopg://u:p@host/db"
+    assert normalize_url("sqlite:///./habits.db") == "sqlite:///./habits.db"
+
+
+def test_health_check_answers(client):
+    res = client.get("/healthz")
+    assert res.status_code == 200
+    assert res.json() == {"ok": True}
+
+
+def test_stylesheet_is_served(client):
+    res = client.get("/static/style.css")
+    assert res.status_code == 200
+    assert "text/css" in res.headers["content-type"]
 
 
 def test_home_sends_guests_to_sign_in(client):
