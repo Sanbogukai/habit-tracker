@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>Today</h1>
+  <form method="post" action="/habits" class="add">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="text" name="name" maxlength="{{ max_name }}" placeholder="New habit, e.g. Read 10 pages" required aria-label="Habit name">
+    <button type="submit">Add</button>
+  </form>
+
+  {% if habits %}
+  <ul class="habits">
+    {% for h in habits %}
+    <li>
+      <form method="post" action="/habits/{{ h.id }}/toggle" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit" class="tick {{ 'done' if h.done_today }}" aria-pressed="{{ 'true' if h.done_today else 'false' }}">
+          {{ '✓' if h.done_today else '' }}<span class="sr">{{ 'Done today' if h.done_today else 'Not done today' }}</span>
+        </button>
+      </form>
+      <div class="name">
+        <span>{{ h.name }}</span>
+        <small>Streak {{ h.current }} · Best {{ h.longest }}</small>
+      </div>
+      <form method="post" action="/habits/{{ h.id }}/delete" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit" class="link danger" aria-label="Delete {{ h.name }}">Delete</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No habits yet. Add one above.</p>
+  {% endif %}
+</section>
+{% endblock %}

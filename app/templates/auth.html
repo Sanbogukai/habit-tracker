@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ title }}</h1>
+  {% if error %}
+  <p class="error" role="alert">{{ error }}</p>
+  {% endif %}
+  <form method="post" action="{{ action }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Email
+      <input type="email" name="email" value="{{ email }}" autocomplete="email" required maxlength="254">
+    </label>
+    <label>Password
+      <input type="password" name="password" autocomplete="{{ 'new-password' if action == '/register' else 'current-password' }}" required minlength="{{ min_password }}" maxlength="256">
+    </label>
+    <button type="submit">{{ title }}</button>
+  </form>
+  {% if action == '/login' %}
+  <p class="muted">No account? <a href="/register">Create one</a></p>
+  {% else %}
+  <p class="muted">Have an account? <a href="/login">Sign in</a></p>
+  {% endif %}
+</section>
+{% endblock %}

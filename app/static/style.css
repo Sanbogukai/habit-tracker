@@ -1,0 +1,53 @@
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --ink: #1d2330;
+  --muted: #5d6675;
+  --accent: #2f7d5b;
+  --danger: #b42318;
+  --line: #dde1e8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171d;
+    --card: #1e232c;
+    --ink: #e8ecf2;
+    --muted: #9aa4b2;
+    --accent: #5fbf93;
+    --danger: #f08a80;
+    --line: #2d3440;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+main { max-width: 640px; margin: 0 auto; padding: 1rem; }
+.top { display: flex; justify-content: space-between; align-items: center; max-width: 640px; margin: 0 auto; padding: 1rem; }
+.brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.who { color: var(--muted); margin-right: .5rem; font-size: .9rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; }
+.narrow { max-width: 360px; margin: 2rem auto; }
+h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+input[type=text], input[type=email], input[type=password] {
+  width: 100%; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--ink); font: inherit;
+}
+label { display: block; margin-bottom: .9rem; color: var(--muted); font-size: .9rem; }
+label input { margin-top: .3rem; }
+button { font: inherit; padding: .6rem 1rem; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+button.link { background: none; color: var(--accent); padding: 0; }
+button.danger { color: var(--danger); font-size: .9rem; }
+.add { display: flex; gap: .5rem; margin-bottom: 1rem; }
+.add input { flex: 1; }
+.habits { list-style: none; padding: 0; margin: 0; }
+.habits li { display: flex; align-items: center; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+.inline { display: inline; margin: 0; }
+.tick { width: 2rem; height: 2rem; border-radius: 50%; padding: 0; background: var(--bg); color: #fff; border: 2px solid var(--line); }
+.tick.done { background: var(--accent); border-color: var(--accent); }
+.name { flex: 1; display: flex; flex-direction: column; }
+.name small { color: var(--muted); }
+.muted { color: var(--muted); }
+.error { color: var(--danger); background: rgba(180, 35, 24, .08); padding: .5rem .7rem; border-radius: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+a { color: var(--accent); }
